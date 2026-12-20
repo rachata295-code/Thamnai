@@ -1,0 +1,11 @@
+# Real product photos (not shown in the web app)
+product/
+
+# Unused legacy sample images
+assets/*.webp
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
