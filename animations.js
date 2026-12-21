@@ -19,6 +19,8 @@
   var initialized = false;
   var boilIntervalId = null;
   var boilFrame = 0;
+  var boilPauseCount = 0;
+  var boilResumeTimer = null;
   var reducedMotion = global.matchMedia('(prefers-reduced-motion: reduce)');
 
   var overlayEl = null;
@@ -727,9 +729,30 @@
     injectBoilFilters(document.body);
     document.documentElement.setAttribute('data-boil', String(boilFrame));
     boilIntervalId = global.setInterval(function () {
+      // Hold the boil still while the pencil is drawing: each boil step restyles
+      // the whole page and re-runs every SVG displacement filter, which collided
+      // with the pencil's per-frame work and caused visible hitches.
+      if (boilPauseCount > 0) return;
       boilFrame = (boilFrame + 1) % 3;
       document.documentElement.setAttribute('data-boil', String(boilFrame));
     }, 180);
+  }
+
+  function pauseBoil() {
+    boilPauseCount += 1;
+    if (boilResumeTimer !== null) {
+      global.clearTimeout(boilResumeTimer);
+      boilResumeTimer = null;
+    }
+  }
+
+  // Resume after a short grace period so a following screen change settles first.
+  function resumeBoil(delayMs) {
+    if (boilResumeTimer !== null) global.clearTimeout(boilResumeTimer);
+    boilResumeTimer = global.setTimeout(function () {
+      boilResumeTimer = null;
+      boilPauseCount = 0;
+    }, delayMs == null ? 450 : delayMs);
   }
 
   function init(rootEl) {
@@ -1371,6 +1394,28 @@
       pathEl.style.strokeDasharray = String(totalLen);
       pathEl.style.strokeDashoffset = String(totalLen);
 
+      // Sample the path once up front; querying SVG geometry every frame was
+      // one of the heaviest parts of each drawing frame on phones.
+      var SAMPLES = 24;
+      var samples = [];
+      try {
+        for (var si = 0; si <= SAMPLES; si++) {
+          var sp = pathEl.getPointAtLength((totalLen * si) / SAMPLES);
+          samples.push(sp.x, sp.y);
+        }
+      } catch (_) {
+        samples = null;
+      }
+      function pointAt(dist) {
+        var f = clamp(dist / totalLen, 0, 1) * SAMPLES;
+        var i0 = Math.min(SAMPLES - 1, Math.floor(f));
+        var t = f - i0;
+        return {
+          x: samples[i0 * 2] + (samples[i0 * 2 + 2] - samples[i0 * 2]) * t,
+          y: samples[i0 * 2 + 1] + (samples[i0 * 2 + 3] - samples[i0 * 2 + 1]) * t
+        };
+      }
+
       var startTs = performance.now();
       var dur = Math.max(60, durationMs || 320);
       var baseScale = getViewportScale();
@@ -1384,7 +1429,7 @@
         pathEl.style.strokeDashoffset = String(Math.max(0, totalLen - dist));
 
         try {
-          var pt = pathEl.getPointAtLength(dist);
+          var pt = samples ? pointAt(dist) : pathEl.getPointAtLength(dist);
           pencilState.x = pt.x;
           pencilState.y = pt.y;
           pencilState.angle = -4 + Math.sin(p * Math.PI * 5) * amp;
@@ -2536,6 +2581,8 @@
     pencil: pencil,
     playStoryBloom: playStoryBloom,
     cancelStoryBloom: cancelStoryBloom,
+    pauseBoil: pauseBoil,
+    resumeBoil: resumeBoil,
     typeText: typeText
   };
 })(window);
