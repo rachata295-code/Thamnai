@@ -19,6 +19,7 @@
   var initialized = false;
   var boilIntervalId = null;
   var boilFrame = 0;
+  var reducedMotion = global.matchMedia('(prefers-reduced-motion: reduce)');
 
   var overlayEl = null;
   var inkSvgEl = null;
@@ -29,6 +30,7 @@
   var snowCtx = null;
   var snowFlakes = [];
   var snowRafId = null;
+  var snowResizeRafId = null;
   var snowLastTs = 0;
   var snowWidth = 0;
   var snowHeight = 0;
@@ -44,14 +46,11 @@
   };
   var activeRafIds = [];
   var activeTimeouts = [];
+  var pendingPencilMotions = new Set();
   var bloomRunId = 0;
 
   function prefersReducedMotion() {
-    try {
-      return !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    } catch (_) {
-      return false;
-    }
+    return reducedMotion.matches;
   }
 
   function clamp(v, min, max) {
@@ -148,12 +147,6 @@
     var style = document.createElement('style');
     style.id = 'story-anim-styles';
     style.textContent =
-      'html[data-boil="0"] .boil-line { filter: url(#pencil-boil-0); }\n' +
-      'html[data-boil="1"] .boil-line { filter: url(#pencil-boil-1); }\n' +
-      'html[data-boil="2"] .boil-line { filter: url(#pencil-boil-2); }\n' +
-      '@media (prefers-reduced-motion: reduce) {\n' +
-      '  html[data-boil] .boil-line { filter: none; }\n' +
-      '}\n' +
       '#story-anim-overlay {\n' +
       '  position: fixed;\n' +
       '  inset: 0;\n' +
@@ -186,8 +179,8 @@
       '#story-bloom-layer {\n' +
       '  position: fixed;\n' +
       '  inset: 0;\n' +
-      '  width: 100vw;\n' +
-      '  height: 100vh;\n' +
+      '  width: 100%;\n' +
+      '  height: 100%;\n' +
       '  pointer-events: none;\n' +
       '  z-index: 9500;\n' +
       '  opacity: 0;\n' +
@@ -195,8 +188,9 @@
       '#ambient-snow-layer {\n' +
       '  position: fixed;\n' +
       '  inset: 0;\n' +
-      '  width: 100vw;\n' +
+      '  width: 100%;\n' +
       '  height: 100vh;\n' +
+      '  height: 100lvh;\n' +
       '  pointer-events: none;\n' +
       '  z-index: 2;\n' +
       '}\n';
@@ -234,8 +228,6 @@
     var dpr = Math.min(global.devicePixelRatio || 1, 2);
     bloomCanvasEl.width = Math.max(1, Math.floor(w * dpr));
     bloomCanvasEl.height = Math.max(1, Math.floor(h * dpr));
-    bloomCanvasEl.style.width = w + 'px';
-    bloomCanvasEl.style.height = h + 'px';
     if (bloomCtx) {
       bloomCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
@@ -277,8 +269,7 @@
     };
   }
 
-  function populateSnowFlakes(w, h) {
-    var targetCount = w < 560 ? 45 : 56;
+  function populateSnowFlakes(w, h, targetCount) {
     if (snowFlakes.length === 0) {
       for (var i = 0; i < targetCount; i++) {
         snowFlakes.push(createSnowFlake(w, h, true));
@@ -434,17 +425,21 @@
 
   function resizeSnowCanvas() {
     if (!snowCanvasEl) return;
-    var w = global.innerWidth || 1280;
-    var h = global.innerHeight || 800;
+    // The large viewport stays stable as the phone's browser toolbar moves.
+    var w = snowCanvasEl.clientWidth || global.innerWidth;
+    var h = snowCanvasEl.clientHeight || global.innerHeight;
+    var targetCount = w < 560 ? 45 : 56;
     var dpr = Math.min(global.devicePixelRatio || 1, 2);
-    snowCanvasEl.width = Math.max(1, Math.floor(w * dpr));
-    snowCanvasEl.height = Math.max(1, Math.floor(h * dpr));
-    snowCanvasEl.style.width = w + 'px';
-    snowCanvasEl.style.height = h + 'px';
+    var width = Math.max(1, Math.floor(w * dpr));
+    var height = Math.max(1, Math.floor(h * dpr));
+    if (w === snowWidth && h === snowHeight && snowFlakes.length === targetCount &&
+        snowCanvasEl.width === width && snowCanvasEl.height === height) return;
+    snowCanvasEl.width = width;
+    snowCanvasEl.height = height;
     if (snowCtx) {
       snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    populateSnowFlakes(w, h);
+    populateSnowFlakes(w, h, targetCount);
     snowWidth = w;
     snowHeight = h;
     if (prefersReducedMotion()) {
@@ -453,8 +448,18 @@
   }
 
   function handleWindowResize() {
-    resizeBloomCanvas();
+    if (snowResizeRafId !== null) return;
+    snowResizeRafId = global.requestAnimationFrame(function () {
+      snowResizeRafId = null;
+      resizeSnowCanvas();
+    });
+  }
+
+  function syncMotionPreferences() {
+    if (prefersReducedMotion()) pencil.hide();
+    startBoilLoop();
     resizeSnowCanvas();
+    startAmbientSnow();
   }
 
   function handleVisibilityChange() {
@@ -464,17 +469,25 @@
         snowRafId = null;
       }
       snowLastTs = 0;
+      global.clearInterval(boilIntervalId);
+      boilIntervalId = null;
     } else {
       startAmbientSnow();
+      startBoilLoop();
     }
   }
 
   function startBoilLoop() {
-    document.documentElement.setAttribute('data-boil', '0');
-    if (boilIntervalId !== null) return;
-    if (prefersReducedMotion()) return;
+    if (prefersReducedMotion()) {
+      global.clearInterval(boilIntervalId);
+      boilIntervalId = null;
+      document.documentElement.removeAttribute('data-boil');
+      return;
+    }
+    if (boilIntervalId !== null || document.hidden) return;
+    injectBoilFilters(document.body);
+    document.documentElement.setAttribute('data-boil', String(boilFrame));
     boilIntervalId = global.setInterval(function () {
-      if (document.hidden || prefersReducedMotion()) return;
       boilFrame = (boilFrame + 1) % 3;
       document.documentElement.setAttribute('data-boil', String(boilFrame));
     }, 180);
@@ -488,7 +501,6 @@
     if (!mountTarget) return;
 
     injectStyles();
-    injectBoilFilters(document.body || mountTarget);
     startBoilLoop();
 
     // Remove stale overlay if re-initializing
@@ -528,19 +540,18 @@
     bloomCanvasEl = document.createElement('canvas');
     bloomCanvasEl.id = 'story-bloom-layer';
     bloomCanvasEl.setAttribute('aria-hidden', 'true');
-    bloomCtx = bloomCanvasEl.getContext('2d');
 
     var bodyTarget = document.body || mountTarget;
     bodyTarget.appendChild(snowCanvasEl);
     bodyTarget.appendChild(overlayEl);
     bodyTarget.appendChild(bloomCanvasEl);
 
-    resizeBloomCanvas();
     resizeSnowCanvas();
     startAmbientSnow();
     if (!initialized) {
       global.addEventListener('resize', handleWindowResize, { passive: true });
       document.addEventListener('visibilitychange', handleVisibilityChange, { passive: true });
+      reducedMotion.addEventListener('change', syncMotionPreferences);
     }
 
     // Initialize pencil resting gracefully off upper-right
@@ -946,6 +957,7 @@
     while (activeTimeouts.length) {
       global.clearTimeout(activeTimeouts.pop());
     }
+    pendingPencilMotions.forEach(function (finish) { finish(false); });
     return pencilToken;
   }
 
@@ -1037,6 +1049,11 @@
     return new Promise(function (resolve) {
       ensureInitialized();
       if (token !== pencilToken) return resolve(false);
+      function finish(completed) {
+        pendingPencilMotions.delete(finish);
+        resolve(completed);
+      }
+      pendingPencilMotions.add(finish);
 
       var startX = pencilState.x;
       var startY = pencilState.y;
@@ -1056,7 +1073,7 @@
       var dur = Math.max(40, durationMs || 200);
 
       function step(now) {
-        if (token !== pencilToken) return resolve(false);
+        if (token !== pencilToken) return finish(false);
         var p = clamp((now - startTs) / dur, 0, 1);
         var e = easeOutCubic(p);
         var liftArc = Math.sin(p * Math.PI) * 14;
@@ -1072,7 +1089,7 @@
         } else {
           pencilState.scale = baseScale;
           applyPencilTransform();
-          resolve(true);
+          finish(true);
         }
       }
       scheduleRaf(step);
@@ -1091,6 +1108,11 @@
       if (!totalLen || totalLen < 1) {
         return resolve(true);
       }
+      function finish(completed) {
+        pendingPencilMotions.delete(finish);
+        resolve(completed);
+      }
+      pendingPencilMotions.add(finish);
 
       pathEl.style.strokeDasharray = String(totalLen);
       pathEl.style.strokeDashoffset = String(totalLen);
@@ -1101,7 +1123,7 @@
       var amp = wobbleAmp != null ? wobbleAmp : 5.5;
 
       function step(now) {
-        if (token !== pencilToken) return resolve(false);
+        if (token !== pencilToken) return finish(false);
         var p = clamp((now - startTs) / dur, 0, 1);
         var e = easeInOutCubic(p);
         var dist = e * totalLen;
@@ -1121,7 +1143,7 @@
           scheduleRaf(step);
         } else {
           pathEl.style.strokeDashoffset = '0';
-          resolve(true);
+          finish(true);
         }
       }
       scheduleRaf(step);
@@ -1578,6 +1600,11 @@
     hide: function () {
       ensureInitialized();
       var token = cancelPencilLoops();
+      if (prefersReducedMotion() || pencilState.opacity === 0) {
+        pencilState.opacity = 0;
+        applyPencilTransform();
+        return;
+      }
       var vw = global.innerWidth || 1280;
       var targetX = clamp(pencilState.x + 64, vw * 0.65, vw + 28);
       var targetY = Math.max(24, pencilState.y - 44);
@@ -1923,8 +1950,14 @@
     ctx.restore();
   }
 
+  function cancelStoryBloom() {
+    bloomRunId += 1;
+    if (bloomCanvasEl) bloomCanvasEl.style.opacity = '0';
+  }
+
   function playStoryBloom(originEl, onMidpoint) {
     ensureInitialized();
+    if (bloomCanvasEl && !bloomCtx) bloomCtx = bloomCanvasEl.getContext('2d');
     resizeBloomCanvas();
 
     var myRun = ++bloomRunId;
@@ -2156,15 +2189,14 @@
     var speedMs = Number(opts.speedMs);
     if (!isFinite(speedMs) || speedMs <= 0) speedMs = 38;
     speedMs = Math.max(8, speedMs);
-    if (prefersReducedMotion()) {
-      speedMs = Math.min(speedMs, 14);
-    }
+    if (prefersReducedMotion()) speedMs = Math.min(speedMs, 14);
 
     var fastForwardRef = opts.fastForwardRef || null;
     var chars = Array.from(fullText);
     var wasConnected = !!el.isConnected;
 
-    el.textContent = '';
+    var textNode = document.createTextNode('');
+    el.replaceChildren(textNode);
     if (chars.length === 0) {
       if (typeof opts.onDone === 'function') {
         try { opts.onDone(); } catch (_) {}
@@ -2173,7 +2205,7 @@
     }
 
     if (fastForwardRef && fastForwardRef.skip) {
-      el.textContent = fullText;
+      textNode.data = fullText;
       if (typeof opts.onDone === 'function') {
         try { opts.onDone(); } catch (_) {}
       }
@@ -2184,8 +2216,8 @@
       var index = 0;
 
       function finish(completedFull) {
-        if (completedFull) {
-          el.textContent = fullText;
+        if (completedFull && index < chars.length) {
+          textNode.data = fullText;
         }
         if (typeof opts.onDone === 'function') {
           try { opts.onDone(); } catch (_) {}
@@ -2209,8 +2241,8 @@
 
         var ch = chars[index];
         index += 1;
-        el.textContent += ch;
-        safeAudio('playTypeTick', ch);
+        textNode.appendData(ch);
+        if (!document.hidden) safeAudio('playTypeTick', ch);
 
         if (typeof opts.onChar === 'function') {
           try { opts.onChar(ch, index - 1); } catch (_) {}
@@ -2249,6 +2281,7 @@
     renderIconSVG: renderIconSVG,
     pencil: pencil,
     playStoryBloom: playStoryBloom,
+    cancelStoryBloom: cancelStoryBloom,
     typeText: typeText
   };
 })(window);

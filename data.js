@@ -26,7 +26,7 @@
     {
       id: 1,
       code: "NO. 01",
-      sketchSrc: "assets/sketches/product-01.png",
+      sketchSrc: "assets/sketches/product-01.webp",
       title: "ขนมปังอบอุ่นจากเตาเบเกอรี่หิมะ",
       hintTag: "เบเกอรี่จิ๋วติดผม/เข็มกลัด",
       rarity: "Cozy Pick",
@@ -39,7 +39,7 @@
     {
       id: 2,
       code: "NO. 02",
-      sketchSrc: "assets/sketches/product-02.png",
+      sketchSrc: "assets/sketches/product-02.webp",
       title: "แสงอุ่นจากโคมหิมะเรืองแสง",
       hintTag: "โคมไฟจิ๋ว 3 มิติเรืองแสง",
       rarity: "Storybook Piece",
@@ -52,7 +52,7 @@
     {
       id: 3,
       code: "NO. 03",
-      sketchSrc: "assets/sketches/product-03.png",
+      sketchSrc: "assets/sketches/product-03.webp",
       title: "กลิ่นดอกไม้ลับใต้หิมะแรก",
       hintTag: "ก้านไม้หอมผูกโบว์กำมะหยี่",
       rarity: "Storybook Piece",
@@ -65,7 +65,7 @@
     {
       id: 4,
       code: "NO. 04",
-      sketchSrc: "assets/sketches/product-04.png",
+      sketchSrc: "assets/sketches/product-04.webp",
       title: "เจ้าตูบหมวกซานต้าคู่ใจนักสังสรรค์",
       hintTag: "พวงกุญแจไม้เจ้าหมาเปิดขวด",
       rarity: "Lucky Find",
@@ -78,7 +78,7 @@
     {
       id: 5,
       code: "NO. 05",
-      sketchSrc: "assets/sketches/product-05.png",
+      sketchSrc: "assets/sketches/product-05.webp",
       title: "เสื้อเจ้าเหมียวไม่เป๊ะแต่น่ารัก",
       hintTag: "เสื้อลายแมวคริสต์มาสสุดคิวท์",
       rarity: "Cozy Pick",
@@ -91,7 +91,7 @@
     {
       id: 6,
       code: "NO. 06",
-      sketchSrc: "assets/sketches/product-06.png",
+      sketchSrc: "assets/sketches/product-06.webp",
       title: "โหลแก้วป่าหิมะและกวางขาวสามตัว",
       hintTag: "โหลแก้วกวางเรนเดียร์กลางหิมะ",
       rarity: "Secret Spark",
@@ -104,7 +104,7 @@
     {
       id: 7,
       code: "NO. 07",
-      sketchSrc: "assets/sketches/product-07.png",
+      sketchSrc: "assets/sketches/product-07.webp",
       title: "กล่องจดหมายป๊อปอัปคืนหิมะโปรย",
       hintTag: "กล่องการ์ดป๊อปอัป 3 มิติ",
       rarity: "Storybook Piece",
@@ -117,7 +117,7 @@
     {
       id: 8,
       code: "NO. 08",
-      sketchSrc: "assets/sketches/product-08.png",
+      sketchSrc: "assets/sketches/product-08.webp",
       title: "ผ้าพันคอกวางน้อยลายนิทานฤดูหนาว",
       hintTag: "ผ้าเช็ดหน้า/ผ้าผูกคอสีแดง",
       rarity: "Storybook Piece",
@@ -130,7 +130,7 @@
     {
       id: 9,
       code: "NO. 09",
-      sketchSrc: "assets/sketches/product-09.png",
+      sketchSrc: "assets/sketches/product-09.webp",
       title: "ตู้กระจกเวทีลับของเหล่าตัวจิ๋ว",
       hintTag: "กล่องอะคริลิคโชว์ฟิกเกอร์",
       rarity: "Lucky Find",
@@ -143,7 +143,7 @@
     {
       id: 10,
       code: "NO. 10",
-      sketchSrc: "assets/sketches/product-10.png",
+      sketchSrc: "assets/sketches/product-10.webp",
       title: "กระท่อมซานต้าหลังคาแสงดาว",
       hintTag: "บ้านจิ๋วซานต้ามีไฟเรืองแสง",
       rarity: "Secret Spark",
@@ -156,7 +156,7 @@
     {
       id: 11,
       code: "NO. 11",
-      sketchSrc: "assets/sketches/product-11.png",
+      sketchSrc: "assets/sketches/product-11.webp",
       title: "ถุงหอมอ้อมกอดหิมะกับซานต้าไหมพรม",
       hintTag: "ถุงหอมและตุ๊กตาซานต้าถัก",
       rarity: "Cozy Pick",
@@ -169,7 +169,7 @@
     {
       id: 12,
       code: "NO. 12",
-      sketchSrc: "assets/sketches/product-12.png",
+      sketchSrc: "assets/sketches/product-12.webp",
       title: "กรอบวิปครีมเก็บภาพคนโปรด",
       hintTag: "เฟรมการ์ดแต่งวิปครีมคริสต์มาส",
       rarity: "Lucky Find",
@@ -182,7 +182,7 @@
     {
       id: 13,
       code: "NO. 13",
-      sketchSrc: "assets/sketches/product-13.png",
+      sketchSrc: "assets/sketches/product-13.webp",
       title: "ถ้วยสโนว์แมนยิ้มหวานพันผ้าพันคอ",
       hintTag: "ถ้วยเซรามิกสโนว์แมนตัวกลม",
       rarity: "Cozy Pick",
@@ -195,7 +195,7 @@
     {
       id: 14,
       code: "NO. 14",
-      sketchSrc: "assets/sketches/product-14.png",
+      sketchSrc: "assets/sketches/product-14.webp",
       title: "คีย์แคปต้อกแต้กปลดล็อกความสนุก",
       hintTag: "พวงกุญแจกดคีย์แคปคริสต์มาส",
       rarity: "Lucky Find",
@@ -208,7 +208,7 @@
     {
       id: 15,
       code: "NO. 15",
-      sketchSrc: "assets/sketches/product-15.png",
+      sketchSrc: "assets/sketches/product-15.webp",
       title: "ตุ๊กตาตากระดุมผู้พิทักษ์คืนหิมะ",
       hintTag: "ตุ๊กตาผ้าคลุมดำตากระดุมแฮนด์เมด",
       rarity: "Secret Spark",
@@ -221,7 +221,7 @@
     {
       id: 16,
       code: "NO. 16",
-      sketchSrc: "assets/sketches/product-16.png",
+      sketchSrc: "assets/sketches/product-16.webp",
       title: "คุกกี้เนยขิงยิ้มแฉ่งจากเตาอุ่น",
       hintTag: "คุกกี้เนยรูปขนมปังขิงยิ้ม",
       rarity: "Cozy Pick",
@@ -234,7 +234,7 @@
     {
       id: 17,
       code: "NO. 17",
-      sketchSrc: "assets/sketches/product-17.png",
+      sketchSrc: "assets/sketches/product-17.webp",
       title: "ปฏิทินนิทานบ้านลับของซานต้า 2027",
       hintTag: "ปฏิทินตั้งโต๊ะภาพวาดนิทาน",
       rarity: "Storybook Piece",
@@ -247,7 +247,7 @@
     {
       id: 18,
       code: "NO. 18",
-      sketchSrc: "assets/sketches/product-18.png",
+      sketchSrc: "assets/sketches/product-18.webp",
       title: "สาวน้อยหมวกซานต้ากอดขนมปังขิง",
       hintTag: "ฟิกเกอร์จิบิสาวน้อยซานต้า",
       rarity: "Lucky Find",
@@ -260,7 +260,7 @@
     {
       id: 19,
       code: "NO. 19",
-      sketchSrc: "assets/sketches/product-19.png",
+      sketchSrc: "assets/sketches/product-19.webp",
       title: "แผ่นรองเมาส์ลายเส้นดู้ดเดิลคืนคริสต์มาส",
       hintTag: "แผ่นรองเมาส์ลายวาดคริสต์มาส",
       rarity: "Lucky Find",
@@ -273,7 +273,7 @@
     {
       id: 20,
       code: "NO. 20",
-      sketchSrc: "assets/sketches/product-20.png",
+      sketchSrc: "assets/sketches/product-20.webp",
       title: "พวงกุญแจเหมียวขนมปังขิงห้อยดาว",
       hintTag: "พวงกุญแจแมวขนมปังขิงห้อยชาร์ม",
       rarity: "Cozy Pick",

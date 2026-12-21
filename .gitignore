@@ -9,3 +9,6 @@ assets/*.webp
 Thumbs.db
 desktop.ini
 *.log
+
+# Local Vercel project link
+.vercel

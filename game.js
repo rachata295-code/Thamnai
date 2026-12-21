@@ -22,7 +22,6 @@
     selectedOptions: [],
     currentQ: 0,
     recentProductIds: [],
-    currentProduct: null,
     isBusy: false,
     runToken: 0,
     activeFastForwardRef: null,
@@ -56,6 +55,7 @@
     var noopPromise = function () { return Promise.resolve(); };
     return global.StoryAnim || {
       init: function () {},
+      cancelStoryBloom: function () {},
       renderGiftBoxSVG: function () { return '<svg viewBox="0 0 120 120"></svg>'; },
       renderIconSVG: function () { return '<svg viewBox="0 0 64 64"></svg>'; },
       pencil: {
@@ -113,6 +113,7 @@
       resetInactivityClock();
       startInactivityTimer();
     }
+    global.scrollTo(0, 0);
   }
 
   function nextRunToken() {
@@ -162,7 +163,6 @@
   function bindChromeEvents() {
     if (soundToggleBtn) {
       soundToggleBtn.addEventListener('click', function () {
-        getAudio().unlock();
         getAudio().toggleMute();
         syncSoundButton();
         resetInactivityClock();
@@ -287,7 +287,6 @@
     state.lastQuestionIds = state.roundQuestions.map(function (q) { return q.id; });
     state.selectedOptions = new Array(state.roundQuestions.length).fill(null);
     state.currentQ = 0;
-    state.currentProduct = null;
     return state.roundQuestions.length > 0;
   }
 
@@ -296,6 +295,7 @@
     nextRunToken();
     state.isBusy = false;
     try {
+      anim.cancelStoryBloom();
       anim.pencil.clearInk();
       anim.pencil.hide();
     } catch (_) {}
@@ -552,8 +552,6 @@
 
     var miniBox = document.getElementById('quiz-mini-box');
     if (miniBox) {
-      miniBox.classList.remove('is-wiggling');
-      void miniBox.offsetWidth;
       miniBox.classList.add('is-wiggling');
     }
 
@@ -586,8 +584,26 @@
      ========================================================================== */
   function renderOpenBox() {
     var anim = getAnim();
+    var data = getData();
     var token = state.runToken;
     setStage('openbox');
+
+    var product = null;
+    if (data && typeof data.matchProduct === 'function') {
+      product = data.matchProduct(state.selectedOptions, state.recentProductIds);
+    } else if (data && Array.isArray(data.products) && data.products.length > 0) {
+      product = data.products[0];
+    }
+    var sketchImage = null;
+    if (product) {
+      // Start downloading only the chosen sketch while the player sees the box.
+      sketchImage = new Image(768, 768);
+      sketchImage.className = 'sketch-img boil-line';
+      sketchImage.id = 'result-sketch-img';
+      sketchImage.alt = 'ลายเส้นดินสอสีฟ้าของ ' + product.title;
+      sketchImage.decoding = 'async';
+      sketchImage.src = product.sketchSrc;
+    }
 
     stageEl.innerHTML =
       '<section class="screen openbox-screen" aria-labelledby="openbox-heading">' +
@@ -616,7 +632,7 @@
     var ctaBtn = document.getElementById('openbox-cta');
 
     function handleOpenTap() {
-      openGiftBoxSequence(boxArtEl, triggerBtn, ctaBtn, token);
+      openGiftBoxSequence(boxArtEl, triggerBtn, ctaBtn, product, sketchImage, token);
     }
 
     if (triggerBtn) triggerBtn.addEventListener('click', handleOpenTap);
@@ -631,7 +647,7 @@
 
     global.requestAnimationFrame(function () {
       global.requestAnimationFrame(function () {
-        if (token !== state.runToken || state.stage !== 'openbox') return;
+        if (token !== state.runToken || state.stage !== 'openbox' || state.isBusy) return;
         if (boxArtEl) {
           try {
             anim.pencil.idleAround(boxArtEl);
@@ -654,10 +670,9 @@
     }
   }
 
-  async function openGiftBoxSequence(boxArtEl, triggerBtn, ctaBtn, token) {
+  async function openGiftBoxSequence(boxArtEl, triggerBtn, ctaBtn, product, sketchImage, token) {
     if (state.isBusy || token !== state.runToken) return;
 
-    var data = getData();
     var audio = getAudio();
     var anim = getAnim();
 
@@ -696,19 +711,6 @@
     await wait(380);
     if (token !== state.runToken) return;
 
-    // Match product using STORY_DATA.matchProduct
-    var matchedProduct = null;
-    if (data && typeof data.matchProduct === 'function') {
-      matchedProduct = data.matchProduct(state.selectedOptions, state.recentProductIds);
-    } else if (data && Array.isArray(data.products) && data.products.length > 0) {
-      matchedProduct = data.products[0];
-    }
-
-    if (matchedProduct) {
-      state.currentProduct = matchedProduct;
-      recordRecentProduct(matchedProduct.id);
-    }
-
     try {
       anim.pencil.clearInk();
       anim.pencil.hide();
@@ -717,20 +719,21 @@
     // 3. Stage 2 Full-Screen White Christmas Bloom Transition into Result Reveal
     await anim.playStoryBloom(boxArtEl, function () {
       if (token !== state.runToken) return;
-      renderResultShell(matchedProduct, token);
+      if (product) recordRecentProduct(product.id);
+      renderResultShell(product, sketchImage, token);
     });
 
     if (token !== state.runToken) return;
     state.isBusy = false;
 
     // 4. Swing open storybook window shutters & run typewriter reveal
-    revealResultSequence(matchedProduct, token);
+    revealResultSequence(product, token);
   }
 
   /* ==========================================================================
      STAGE 4 — Storybook Window Reveal & Typewriter Result
      ========================================================================== */
-  function renderResultShell(product, token) {
+  function renderResultShell(product, sketchImage, token) {
     setStage('result');
 
     if (!product) {
@@ -760,15 +763,7 @@
                   '<span class="window-sparkle sp-tr" aria-hidden="true">❄</span>' +
                   '<span class="window-sparkle sp-bl" aria-hidden="true">❄</span>' +
                   '<span class="window-sparkle sp-br" aria-hidden="true">✧</span>' +
-                  '<div class="sketch-stage">' +
-                    '<img ' +
-                      'class="sketch-img boil-line" ' +
-                      'id="result-sketch-img" ' +
-                      'src="' + escapeHtml(product.sketchSrc) + '" ' +
-                      'alt="ลายเส้นดินสอสีฟ้าของ ' + escapeHtml(product.title) + '" ' +
-                      'decoding="async" ' +
-                    '>' +
-                  '</div>' +
+                  '<div class="sketch-stage"></div>' +
                 '</div>' +
                 '<div class="window-shutters" aria-hidden="true">' +
                   '<div class="window-shutter shutter-left">' +
@@ -803,17 +798,17 @@
             '<div class="fortune-blocks">' +
               '<div class="fortune-block" id="block-fortune">' +
                 '<div class="fortune-label"><span aria-hidden="true">❄</span><span>คำทำนายของคุณ</span></div>' +
-                '<p class="fortune-text" id="type-fortune"></p>' +
+                '<p class="fortune-text" data-full-text="' + escapeHtml(product.fortune) + '"><span id="type-fortune"></span></p>' +
               '</div>' +
 
               '<div class="fortune-block" id="block-why">' +
                 '<div class="fortune-label"><span aria-hidden="true">✧</span><span>ความพิเศษที่เหมาะกับคุณ</span></div>' +
-                '<p class="fortune-text" id="type-why"></p>' +
+                '<p class="fortune-text" data-full-text="' + escapeHtml(product.whyGood) + '"><span id="type-why"></span></p>' +
               '</div>' +
 
               '<div class="fortune-block is-blessing" id="block-blessing">' +
                 '<div class="fortune-label"><span aria-hidden="true">★</span><span>คำอวยพรคืนคริสต์มาส</span></div>' +
-                '<p class="fortune-text" id="type-blessing"></p>' +
+                '<p class="fortune-text" data-full-text="' + escapeHtml(product.blessing) + '"><span id="type-blessing"></span></p>' +
               '</div>' +
             '</div>' +
 
@@ -830,6 +825,8 @@
 
         '</article>' +
       '</section>';
+
+    if (sketchImage) stageEl.querySelector('.sketch-stage').appendChild(sketchImage);
 
     var playAgainBtn = document.getElementById('play-again-btn');
     if (playAgainBtn) {

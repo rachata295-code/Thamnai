@@ -117,11 +117,13 @@
   }
 
   function unlock() {
+    if (muted) return false;
     unlocked = true;
     var audioCtx = initContext();
     if (!audioCtx) return false;
+    if (audioCtx.state === 'running') return true;
     try {
-      if (audioCtx.state === 'suspended') {
+      if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
         var p = audioCtx.resume();
         if (p && typeof p.catch === 'function') {
           p.catch(function () {});
