@@ -556,14 +556,21 @@
     }
 
     // Swoop the cobalt pencil in and hand-draw a cobalt oval around the chosen card
+    if (anim.pauseBoil) anim.pauseBoil();
     try {
       await anim.pencil.circleElement(cardEl);
     } catch (_) {}
 
-    if (token !== state.runToken) return;
+    if (token !== state.runToken) {
+      if (anim.resumeBoil) anim.resumeBoil(0);
+      return;
+    }
 
     await wait(210);
-    if (token !== state.runToken) return;
+    if (token !== state.runToken) {
+      if (anim.resumeBoil) anim.resumeBoil(0);
+      return;
+    }
 
     try {
       anim.pencil.clearInk();
@@ -577,6 +584,7 @@
     } else {
       renderOpenBox();
     }
+    if (anim.resumeBoil) anim.resumeBoil();
   }
 
   /* ==========================================================================
