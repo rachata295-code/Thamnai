@@ -598,7 +598,7 @@
     if (product) {
       // Start downloading only the chosen sketch while the player sees the box.
       sketchImage = new Image(768, 768);
-      sketchImage.className = 'sketch-img boil-line';
+      sketchImage.className = 'sketch-img';
       sketchImage.id = 'result-sketch-img';
       sketchImage.alt = 'ลายเส้นดินสอสีฟ้าของ ' + product.title;
       sketchImage.decoding = 'async';
