@@ -32,6 +32,7 @@
   var snowRafId = null;
   var snowResizeRafId = null;
   var snowLastTs = 0;
+  var snowWorker = null;
   var snowWidth = 0;
   var snowHeight = 0;
 
@@ -175,6 +176,115 @@
       '  will-change: transform, opacity;\n' +
       '  opacity: 0;\n' +
       '  filter: drop-shadow(0 5px 7px rgba(38, 75, 120, 0.16));\n' +
+      '}\n' +
+      '#hero-pencil > svg {\n' +
+      '  display: block;\n' +
+      '  transform-origin: 6px 98px;\n' +
+      '}\n' +
+      '#hero-pencil > svg.is-hovering {\n' +
+      '  animation: hero-pencil-hover 12s linear infinite;\n' +
+      '}\n' +
+      '@keyframes hero-pencil-hover {\n' +
+      '  0% { transform: translate(0.00px,0.00px) rotate(0.00deg); }\n' +
+      '  1.042% { transform: translate(2.73px,2.37px) rotate(1.37deg); }\n' +
+      '  2.083% { transform: translate(5.36px,4.67px) rotate(2.68deg); }\n' +
+      '  3.125% { transform: translate(7.78px,6.74px) rotate(3.89deg); }\n' +
+      '  4.167% { transform: translate(9.90px,8.46px) rotate(4.95deg); }\n' +
+      '  5.208% { transform: translate(11.64px,9.73px) rotate(5.82deg); }\n' +
+      '  6.25% { transform: translate(12.93px,10.46px) rotate(6.47deg); }\n' +
+      '  7.292% { transform: translate(13.73px,10.65px) rotate(6.87deg); }\n' +
+      '  8.333% { transform: translate(14.00px,10.29px) rotate(7.00deg); }\n' +
+      '  9.375% { transform: translate(13.73px,9.45px) rotate(6.87deg); }\n' +
+      '  10.42% { transform: translate(12.93px,8.21px) rotate(6.47deg); }\n' +
+      '  11.46% { transform: translate(11.64px,6.68px) rotate(5.82deg); }\n' +
+      '  12.5% { transform: translate(9.90px,5.00px) rotate(4.95deg); }\n' +
+      '  13.54% { transform: translate(7.78px,3.32px) rotate(3.89deg); }\n' +
+      '  14.58% { transform: translate(5.36px,1.79px) rotate(2.68deg); }\n' +
+      '  15.62% { transform: translate(2.73px,0.55px) rotate(1.37deg); }\n' +
+      '  16.67% { transform: translate(0.00px,-0.29px) rotate(0.00deg); }\n' +
+      '  17.71% { transform: translate(-2.73px,-0.65px) rotate(-1.37deg); }\n' +
+      '  18.75% { transform: translate(-5.36px,-0.46px) rotate(-2.68deg); }\n' +
+      '  19.79% { transform: translate(-7.78px,0.27px) rotate(-3.89deg); }\n' +
+      '  20.83% { transform: translate(-9.90px,1.54px) rotate(-4.95deg); }\n' +
+      '  21.88% { transform: translate(-11.64px,3.26px) rotate(-5.82deg); }\n' +
+      '  22.92% { transform: translate(-12.93px,5.33px) rotate(-6.47deg); }\n' +
+      '  23.96% { transform: translate(-13.73px,7.63px) rotate(-6.87deg); }\n' +
+      '  25% { transform: translate(-14.00px,10.00px) rotate(-7.00deg); }\n' +
+      '  26.04% { transform: translate(-13.73px,12.29px) rotate(-6.87deg); }\n' +
+      '  27.08% { transform: translate(-12.93px,14.33px) rotate(-6.47deg); }\n' +
+      '  28.12% { transform: translate(-11.64px,15.98px) rotate(-5.82deg); }\n' +
+      '  29.17% { transform: translate(-9.90px,17.12px) rotate(-4.95deg); }\n' +
+      '  30.21% { transform: translate(-7.78px,17.66px) rotate(-3.89deg); }\n' +
+      '  31.25% { transform: translate(-5.36px,17.54px) rotate(-2.68deg); }\n' +
+      '  32.29% { transform: translate(-2.73px,16.74px) rotate(-1.37deg); }\n' +
+      '  33.33% { transform: translate(-0.00px,15.29px) rotate(-0.00deg); }\n' +
+      '  34.38% { transform: translate(2.73px,13.28px) rotate(1.37deg); }\n' +
+      '  35.42% { transform: translate(5.36px,10.79px) rotate(2.68deg); }\n' +
+      '  36.46% { transform: translate(7.78px,7.98px) rotate(3.89deg); }\n' +
+      '  37.5% { transform: translate(9.90px,5.00px) rotate(4.95deg); }\n' +
+      '  38.54% { transform: translate(11.64px,2.02px) rotate(5.82deg); }\n' +
+      '  39.58% { transform: translate(12.93px,-0.79px) rotate(6.47deg); }\n' +
+      '  40.62% { transform: translate(13.73px,-3.28px) rotate(6.87deg); }\n' +
+      '  41.67% { transform: translate(14.00px,-5.29px) rotate(7.00deg); }\n' +
+      '  42.71% { transform: translate(13.73px,-6.74px) rotate(6.87deg); }\n' +
+      '  43.75% { transform: translate(12.93px,-7.54px) rotate(6.47deg); }\n' +
+      '  44.79% { transform: translate(11.64px,-7.66px) rotate(5.82deg); }\n' +
+      '  45.83% { transform: translate(9.90px,-7.12px) rotate(4.95deg); }\n' +
+      '  46.88% { transform: translate(7.78px,-5.98px) rotate(3.89deg); }\n' +
+      '  47.92% { transform: translate(5.36px,-4.33px) rotate(2.68deg); }\n' +
+      '  48.96% { transform: translate(2.73px,-2.29px) rotate(1.37deg); }\n' +
+      '  50% { transform: translate(0.00px,-0.00px) rotate(0.00deg); }\n' +
+      '  51.04% { transform: translate(-2.73px,2.37px) rotate(-1.37deg); }\n' +
+      '  52.08% { transform: translate(-5.36px,4.67px) rotate(-2.68deg); }\n' +
+      '  53.12% { transform: translate(-7.78px,6.74px) rotate(-3.89deg); }\n' +
+      '  54.17% { transform: translate(-9.90px,8.46px) rotate(-4.95deg); }\n' +
+      '  55.21% { transform: translate(-11.64px,9.73px) rotate(-5.82deg); }\n' +
+      '  56.25% { transform: translate(-12.93px,10.46px) rotate(-6.47deg); }\n' +
+      '  57.29% { transform: translate(-13.73px,10.65px) rotate(-6.87deg); }\n' +
+      '  58.33% { transform: translate(-14.00px,10.29px) rotate(-7.00deg); }\n' +
+      '  59.38% { transform: translate(-13.73px,9.45px) rotate(-6.87deg); }\n' +
+      '  60.42% { transform: translate(-12.93px,8.21px) rotate(-6.47deg); }\n' +
+      '  61.46% { transform: translate(-11.64px,6.68px) rotate(-5.82deg); }\n' +
+      '  62.5% { transform: translate(-9.90px,5.00px) rotate(-4.95deg); }\n' +
+      '  63.54% { transform: translate(-7.78px,3.32px) rotate(-3.89deg); }\n' +
+      '  64.58% { transform: translate(-5.36px,1.79px) rotate(-2.68deg); }\n' +
+      '  65.62% { transform: translate(-2.73px,0.55px) rotate(-1.37deg); }\n' +
+      '  66.67% { transform: translate(-0.00px,-0.29px) rotate(-0.00deg); }\n' +
+      '  67.71% { transform: translate(2.73px,-0.65px) rotate(1.37deg); }\n' +
+      '  68.75% { transform: translate(5.36px,-0.46px) rotate(2.68deg); }\n' +
+      '  69.79% { transform: translate(7.78px,0.27px) rotate(3.89deg); }\n' +
+      '  70.83% { transform: translate(9.90px,1.54px) rotate(4.95deg); }\n' +
+      '  71.88% { transform: translate(11.64px,3.26px) rotate(5.82deg); }\n' +
+      '  72.92% { transform: translate(12.93px,5.33px) rotate(6.47deg); }\n' +
+      '  73.96% { transform: translate(13.73px,7.63px) rotate(6.87deg); }\n' +
+      '  75% { transform: translate(14.00px,10.00px) rotate(7.00deg); }\n' +
+      '  76.04% { transform: translate(13.73px,12.29px) rotate(6.87deg); }\n' +
+      '  77.08% { transform: translate(12.93px,14.33px) rotate(6.47deg); }\n' +
+      '  78.12% { transform: translate(11.64px,15.98px) rotate(5.82deg); }\n' +
+      '  79.17% { transform: translate(9.90px,17.12px) rotate(4.95deg); }\n' +
+      '  80.21% { transform: translate(7.78px,17.66px) rotate(3.89deg); }\n' +
+      '  81.25% { transform: translate(5.36px,17.54px) rotate(2.68deg); }\n' +
+      '  82.29% { transform: translate(2.73px,16.74px) rotate(1.37deg); }\n' +
+      '  83.33% { transform: translate(0.00px,15.29px) rotate(0.00deg); }\n' +
+      '  84.38% { transform: translate(-2.73px,13.28px) rotate(-1.37deg); }\n' +
+      '  85.42% { transform: translate(-5.36px,10.79px) rotate(-2.68deg); }\n' +
+      '  86.46% { transform: translate(-7.78px,7.98px) rotate(-3.89deg); }\n' +
+      '  87.5% { transform: translate(-9.90px,5.00px) rotate(-4.95deg); }\n' +
+      '  88.54% { transform: translate(-11.64px,2.02px) rotate(-5.82deg); }\n' +
+      '  89.58% { transform: translate(-12.93px,-0.79px) rotate(-6.47deg); }\n' +
+      '  90.62% { transform: translate(-13.73px,-3.28px) rotate(-6.87deg); }\n' +
+      '  91.67% { transform: translate(-14.00px,-5.29px) rotate(-7.00deg); }\n' +
+      '  92.71% { transform: translate(-13.73px,-6.74px) rotate(-6.87deg); }\n' +
+      '  93.75% { transform: translate(-12.93px,-7.54px) rotate(-6.47deg); }\n' +
+      '  94.79% { transform: translate(-11.64px,-7.66px) rotate(-5.82deg); }\n' +
+      '  95.83% { transform: translate(-9.90px,-7.12px) rotate(-4.95deg); }\n' +
+      '  96.88% { transform: translate(-7.78px,-5.98px) rotate(-3.89deg); }\n' +
+      '  97.92% { transform: translate(-5.36px,-4.33px) rotate(-2.68deg); }\n' +
+      '  98.96% { transform: translate(-2.73px,-2.29px) rotate(-1.37deg); }\n' +
+      '  100% { transform: translate(-0.00px,-0.00px) rotate(-0.00deg); }\n' +
+      '}\n' +
+      '@media (prefers-reduced-motion: reduce) {\n' +
+      '  #hero-pencil > svg.is-hovering { animation: none; }\n' +
       '}\n' +
       '#story-bloom-layer {\n' +
       '  position: fixed;\n' +
@@ -359,6 +469,123 @@
     ctx.restore();
   }
 
+  // ---------------------------------------------------------------------------
+  // Off-main-thread snow: the canvas is handed to a Web Worker (OffscreenCanvas)
+  // so the page's main thread no longer has to produce a new frame 60x/second.
+  // Without that, every CSS sway animation was dragged through a main-thread
+  // commit each frame. Falls back to the main-thread loop where unsupported.
+  // ---------------------------------------------------------------------------
+  function buildSnowWorkerSource() {
+    return [
+      'var SNOW_COLORS = ' + JSON.stringify(SNOW_COLORS) + ';',
+      lerp.toString(),
+      clamp.toString(),
+      createSnowFlake.toString(),
+      drawAmbientSnowFlake.toString(),
+      '(' + function () {
+        var canvas = null, ctx = null, flakes = [], W = 0, H = 0;
+        var running = false, reduced = false, last = 0, raf = null;
+        var tick = self.requestAnimationFrame
+          ? function (fn) { return self.requestAnimationFrame(fn); }
+          : function (fn) { return setTimeout(function () { fn(performance.now()); }, 16); };
+        var untick = self.cancelAnimationFrame
+          ? function (id) { self.cancelAnimationFrame(id); }
+          : function (id) { clearTimeout(id); };
+
+        function populate(w, h, n) {
+          if (flakes.length === 0) {
+            for (var i = 0; i < n; i++) flakes.push(createSnowFlake(w, h, true));
+            return;
+          }
+          if (W > 0 && H > 0) {
+            var rx = w / W, ry = h / H;
+            for (var j = 0; j < flakes.length; j++) {
+              flakes[j].x = (flakes[j].x * rx) % w;
+              flakes[j].y = (flakes[j].y * ry) % h;
+            }
+          }
+          while (flakes.length < n) flakes.push(createSnowFlake(w, h, true));
+          if (flakes.length > n) flakes.length = n;
+        }
+
+        function render(tSec) {
+          if (!ctx) return;
+          ctx.clearRect(0, 0, W, H);
+          for (var i = 0; i < flakes.length; i++) drawAmbientSnowFlake(ctx, flakes[i], tSec);
+        }
+
+        function step(now) {
+          raf = null;
+          if (!running || reduced || !ctx) return;
+          var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+          last = now;
+          var tSec = now / 1000;
+          var breeze = Math.sin(tSec * 0.28) * 6;
+          for (var i = 0; i < flakes.length; i++) {
+            var f = flakes[i];
+            f.y += f.speedY * dt;
+            f.x += breeze * dt;
+            f.rot += f.rotSpeed * dt;
+            var margin = f.size * 2 + 16;
+            if (f.y > H + margin) { f.y = -margin; f.x = Math.random() * W; }
+            if (f.x < -40) f.x = W + 32; else if (f.x > W + 40) f.x = -32;
+          }
+          render(tSec);
+          raf = tick(step);
+        }
+
+        function schedule() {
+          if (running && !reduced && raf === null) { last = 0; raf = tick(step); }
+          else if ((!running || reduced) && raf !== null) { untick(raf); raf = null; }
+        }
+
+        self.onmessage = function (e) {
+          var m = e.data;
+          if (m.type === 'init') {
+            canvas = m.canvas;
+            ctx = canvas.getContext('2d');
+          } else if (m.type === 'resize') {
+            canvas.width = Math.max(1, Math.floor(m.w * m.dpr));
+            canvas.height = Math.max(1, Math.floor(m.h * m.dpr));
+            ctx.setTransform(m.dpr, 0, 0, m.dpr, 0, 0);
+            populate(m.w, m.h, m.count);
+            W = m.w; H = m.h;
+            render(reduced ? 0 : performance.now() / 1000);
+          } else if (m.type === 'state') {
+            running = m.running;
+            reduced = m.reduced;
+            if (reduced) render(0);
+            schedule();
+          }
+        };
+      }.toString() + ')();'
+    ].join('\n');
+  }
+
+  function tryStartSnowWorker(canvasEl) {
+    try {
+      if (!canvasEl.transferControlToOffscreen || typeof Worker === 'undefined' ||
+          typeof Blob === 'undefined' || !global.URL || !URL.createObjectURL) {
+        return false;
+      }
+      var url = URL.createObjectURL(new Blob([buildSnowWorkerSource()], { type: 'text/javascript' }));
+      var worker = new Worker(url);
+      URL.revokeObjectURL(url);
+      var offscreen = canvasEl.transferControlToOffscreen();
+      worker.postMessage({ type: 'init', canvas: offscreen }, [offscreen]);
+      snowWorker = worker;
+      return true;
+    } catch (err) {
+      snowWorker = null;
+      return false;
+    }
+  }
+
+  function postSnowState() {
+    if (!snowWorker) return;
+    snowWorker.postMessage({ type: 'state', running: !document.hidden, reduced: prefersReducedMotion() });
+  }
+
   function renderAmbientSnowFrame(tSec) {
     if (!snowCtx || !snowCanvasEl) return;
     snowCtx.clearRect(0, 0, snowWidth, snowHeight);
@@ -406,6 +633,10 @@
   }
 
   function startAmbientSnow() {
+    if (snowWorker) {
+      postSnowState();
+      return;
+    }
     if (!snowCanvasEl || !snowCtx) return;
     if (prefersReducedMotion()) {
       if (snowRafId !== null) {
@@ -430,6 +661,13 @@
     var h = snowCanvasEl.clientHeight || global.innerHeight;
     var targetCount = w < 560 ? 45 : 56;
     var dpr = 1; // snow is soft and thin; 1x cuts per-frame pixel work ~4x on phones
+    if (snowWorker) {
+      if (w === snowWidth && h === snowHeight) return;
+      snowWidth = w;
+      snowHeight = h;
+      snowWorker.postMessage({ type: 'resize', w: w, h: h, dpr: dpr, count: targetCount });
+      return;
+    }
     var width = Math.max(1, Math.floor(w * dpr));
     var height = Math.max(1, Math.floor(h * dpr));
     if (w === snowWidth && h === snowHeight && snowFlakes.length === targetCount &&
@@ -469,6 +707,7 @@
         snowRafId = null;
       }
       snowLastTs = 0;
+      postSnowState();
       global.clearInterval(boilIntervalId);
       boilIntervalId = null;
     } else {
@@ -520,7 +759,16 @@
     snowCanvasEl = document.createElement('canvas');
     snowCanvasEl.id = 'ambient-snow-layer';
     snowCanvasEl.setAttribute('aria-hidden', 'true');
-    snowCtx = snowCanvasEl.getContext('2d');
+    if (snowWorker) {
+      snowWorker.terminate();
+      snowWorker = null;
+    }
+    snowWidth = 0;
+    snowHeight = 0;
+    snowCtx = null;
+    if (!tryStartSnowWorker(snowCanvasEl)) {
+      snowCtx = snowCanvasEl.getContext('2d');
+    }
 
     overlayEl = document.createElement('div');
     overlayEl.id = 'story-anim-overlay';
@@ -949,8 +1197,14 @@
   // ---------------------------------------------------------------------------
   // 5. PENCIL CONTROLLER & LIVE INK LAYER
   // ---------------------------------------------------------------------------
+  function setPencilHovering(on) {
+    var art = pencilEl && pencilEl.firstElementChild;
+    if (art) art.classList.toggle('is-hovering', !!on);
+  }
+
   function cancelPencilLoops() {
     pencilToken += 1;
+    setPencilHovering(false);
     while (activeRafIds.length) {
       global.cancelAnimationFrame(activeRafIds.pop());
     }
@@ -1264,26 +1518,24 @@
         };
       }
 
+      // Hover is a compositor-only CSS animation on the pencil's inner SVG
+      // (see .is-hovering), so it costs the main thread nothing between doodles.
+      function startHover() {
+        var home = getHomePoint();
+        pencilState.x = home.x;
+        pencilState.y = home.y;
+        pencilState.angle = -5;
+        pencilState.opacity = 1;
+        pencilState.scale = getViewportScale();
+        applyPencilTransform();
+        setPencilHovering(true);
+      }
+
       var initialHome = getHomePoint();
       swoopPencilTo(initialHome.x, initialHome.y, -4, 340, token, 1).then(function (ok) {
         if (!ok || token !== pencilToken) return;
         hoverStart = performance.now();
-
-        function hoverLoop(now) {
-          if (token !== pencilToken) return;
-          if (!isSketching && !document.hidden) {
-            var t = (now - hoverStart) / 1000;
-            var home = getHomePoint();
-            pencilState.x = home.x + Math.sin(t * 1.45) * 14;
-            pencilState.y = home.y + Math.sin(t * 2.2) * 9 - Math.cos(t * 1.1) * 5;
-            pencilState.angle = -5 + Math.sin(t * 1.7) * 7;
-            pencilState.opacity = 1;
-            pencilState.scale = getViewportScale();
-            applyPencilTransform();
-          }
-          scheduleRaf(hoverLoop);
-        }
-        scheduleRaf(hoverLoop);
+        startHover();
 
         function scheduleNextDoodle() {
           if (token !== pencilToken) return;
@@ -1294,6 +1546,7 @@
               return;
             }
             isSketching = true;
+            setPencilHovering(false);
             var r = getSafeRect(targetEl);
             var vw = global.innerWidth || 1280;
             var vh = global.innerHeight || 800;
@@ -1325,6 +1578,7 @@
                   if (token !== pencilToken) return;
                   isSketching = false;
                   hoverStart = performance.now();
+                  startHover();
                   scheduleNextDoodle();
                 });
               });
