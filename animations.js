@@ -429,7 +429,7 @@
     var w = snowCanvasEl.clientWidth || global.innerWidth;
     var h = snowCanvasEl.clientHeight || global.innerHeight;
     var targetCount = w < 560 ? 45 : 56;
-    var dpr = Math.min(global.devicePixelRatio || 1, 2);
+    var dpr = 1; // snow is soft and thin; 1x cuts per-frame pixel work ~4x on phones
     var width = Math.max(1, Math.floor(w * dpr));
     var height = Math.max(1, Math.floor(h * dpr));
     if (w === snowWidth && h === snowHeight && snowFlakes.length === targetCount &&
