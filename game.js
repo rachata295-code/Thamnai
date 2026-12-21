@@ -935,12 +935,11 @@
     }
     state.activeFastForwardRef = null;
 
-    // Gracefully trace the revealed storybook window frame with the cobalt pencil
-    if (windowEl) {
-      try {
-        anim.pencil.traceElement(windowEl);
-      } catch (_) {}
-    }
+    // Final star-drawing pass removed: put the pencil away once the fortune is typed.
+    try {
+      anim.pencil.clearInk();
+      anim.pencil.hide();
+    } catch (_) {}
   }
 
   /* ==========================================================================
