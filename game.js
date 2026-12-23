@@ -11,6 +11,8 @@
   var soundIconEl = document.getElementById('sound-icon');
   var soundLabelEl = document.getElementById('sound-label');
   var homeBtn = document.getElementById('home-btn');
+  var fullscreenBtn = document.getElementById('fullscreen-toggle');
+  var fullscreenHelp = document.getElementById('fullscreen-help');
   var inactivityToastEl = document.getElementById('inactivity-toast');
   var inactivityTextEl = document.getElementById('inactivity-text');
   var srStatusEl = document.getElementById('sr-status');
@@ -126,7 +128,7 @@
   }
 
   /* ==========================================================================
-     Top Chrome: Sound Toggle & Home Button
+     Top Chrome: Sound, Home & Fullscreen
      ========================================================================== */
   function renderSoundIcon(muted) {
     if (muted) {
@@ -160,6 +162,73 @@
     }
   }
 
+  function getFullscreenElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement;
+  }
+
+  function showFullscreenHelp(exiting) {
+    var appleMobile = /iPad|iPhone|iPod/.test(global.navigator.userAgent) ||
+      (global.navigator.platform === 'MacIntel' && global.navigator.maxTouchPoints > 1);
+    var message = 'เบราว์เซอร์นี้เปิดเต็มจอไม่ได้ ลองเปิดลิงก์นี้ในแอปเบราว์เซอร์ของเครื่อง';
+    if (exiting) {
+      message = 'ลองกด Esc หรือใช้ปุ่มออกจากเต็มจอของเบราว์เซอร์';
+    } else if (appleMobile) {
+      message = 'เปิดหน้านี้ใน Safari แล้วแตะ แชร์ → เพิ่มไปยังหน้าจอโฮม เลือกเปิดเป็นเว็บแอป (ถ้ามี) จากนั้นเปิดเกมจากไอคอนบนหน้าจอโฮมเพื่อซ่อนแถบ Safari';
+    }
+    if (typeof fullscreenHelp.showModal !== 'function') {
+      global.alert(message);
+      return;
+    }
+    document.getElementById('fullscreen-help-text').textContent = message;
+    if (!fullscreenHelp.open) fullscreenHelp.showModal();
+  }
+
+  function bindFullscreenButton() {
+    var root = document.documentElement;
+    var label = document.getElementById('fullscreen-label');
+    var standalone = global.matchMedia('(display-mode: standalone)');
+    var changing = false;
+
+    function syncButton() {
+      var active = !!getFullscreenElement();
+      fullscreenBtn.classList.toggle('is-fullscreen', active);
+      fullscreenBtn.hidden = !active && (standalone.matches || global.navigator.standalone === true);
+      label.textContent = active ? 'ออกจากเต็มจอ' : 'เต็มจอ';
+    }
+
+    fullscreenBtn.addEventListener('click', async function () {
+      if (changing) return;
+      var exiting = !!getFullscreenElement();
+      changing = true;
+      resetInactivityClock();
+      try {
+        if (exiting && document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if (exiting && document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        } else if (!exiting && document.fullscreenEnabled && root.requestFullscreen) {
+          await root.requestFullscreen({ navigationUI: 'hide' });
+        } else if (!exiting && document.webkitFullscreenEnabled && root.webkitRequestFullscreen) {
+          root.webkitRequestFullscreen();
+        } else {
+          showFullscreenHelp(exiting);
+        }
+      } catch (_) {
+        showFullscreenHelp(exiting);
+      } finally {
+        changing = false;
+        syncButton();
+      }
+    });
+
+    document.addEventListener('fullscreenchange', syncButton);
+    document.addEventListener('webkitfullscreenchange', syncButton);
+    document.addEventListener('webkitfullscreenerror', function () {
+      showFullscreenHelp(!!getFullscreenElement());
+    });
+    syncButton();
+  }
+
   function bindChromeEvents() {
     if (soundToggleBtn) {
       soundToggleBtn.addEventListener('click', function () {
@@ -177,6 +246,7 @@
         goHome();
       });
     }
+    if (fullscreenBtn) bindFullscreenButton();
   }
 
   /* ==========================================================================
@@ -254,8 +324,9 @@
   }
 
   function handleGlobalKeydown(event) {
-    if (event.defaultPrevented) return;
+    if (event.defaultPrevented || (fullscreenHelp && fullscreenHelp.open)) return;
     if (event.key === 'Escape' && state.stage !== 'registration') {
+      if (getFullscreenElement()) return;
       getAudio().unlock();
       getAudio().playSoftClick();
       goHome();

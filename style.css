@@ -283,6 +283,52 @@ button:focus-visible {
   color: var(--ink);
 }
 
+.fullscreen-contract,
+.is-fullscreen .fullscreen-expand {
+  display: none;
+}
+
+.is-fullscreen .fullscreen-contract {
+  display: inline;
+}
+
+#fullscreen-help {
+  width: min(420px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: 22px 24px;
+  color: var(--ink-deep);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+}
+
+#fullscreen-help::backdrop {
+  background: rgba(34, 68, 110, 0.28);
+}
+
+#fullscreen-help:not([open]) {
+  display: none;
+}
+
+#fullscreen-help h2 {
+  margin: 0;
+  font: 700 20px var(--font-display);
+}
+
+#fullscreen-help p {
+  margin: 10px 0 18px;
+}
+
+#fullscreen-help form {
+  text-align: right;
+}
+
+#fullscreen-help .pill-btn {
+  min-width: 64px;
+  min-height: 44px;
+}
+
 /* ============================================================================
    Main Storybook Stage
    ============================================================================ */
@@ -1497,6 +1543,11 @@ button:focus-visible {
   .top-chrome {
     padding: 14px 16px 6px;
     flex-wrap: wrap;
+  }
+
+  .chrome-actions {
+    flex-wrap: wrap;
+    max-width: 100%;
   }
 
   .wordmark-text {
