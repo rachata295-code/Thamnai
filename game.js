@@ -16,7 +16,7 @@
   var srStatusEl = document.getElementById('sr-status');
 
   var state = {
-    stage: 'cover',
+    stage: 'registration',
     roundQuestions: [],
     lastQuestionIds: [],
     selectedOptions: [],
@@ -105,9 +105,9 @@
     state.stage = nextStage;
     document.body.dataset.stage = nextStage;
     if (homeBtn) {
-      homeBtn.hidden = (nextStage === 'cover');
+      homeBtn.hidden = (nextStage === 'registration');
     }
-    if (nextStage === 'cover') {
+    if (nextStage === 'registration') {
       stopInactivityTimer();
     } else {
       resetInactivityClock();
@@ -171,7 +171,7 @@
 
     if (homeBtn) {
       homeBtn.addEventListener('click', function () {
-        if (state.stage === 'cover') return;
+        if (state.stage === 'registration') return;
         getAudio().unlock();
         getAudio().playSoftClick();
         goHome();
@@ -204,7 +204,7 @@
   function startInactivityTimer() {
     if (state.inactivityTimerId !== null) return;
     state.inactivityTimerId = global.setInterval(function () {
-      if (state.stage === 'cover') {
+      if (state.stage === 'registration') {
         stopInactivityTimer();
         return;
       }
@@ -218,7 +218,7 @@
 
       if (remainingSec <= INACTIVITY_WARN_SEC) {
         if (inactivityTextEl) {
-          inactivityTextEl.textContent = 'กลับหน้าปกอัตโนมัติใน ' + remainingSec + ' วิ';
+          inactivityTextEl.textContent = 'กลับหน้าลงทะเบียนอัตโนมัติใน ' + remainingSec + ' วิ';
         }
         if (inactivityToastEl) {
           inactivityToastEl.hidden = false;
@@ -232,7 +232,7 @@
   function bindActivityListeners() {
     var lastMoveMark = 0;
     function onUserActivity() {
-      if (state.stage !== 'cover') {
+      if (state.stage !== 'registration') {
         resetInactivityClock();
       }
     }
@@ -255,7 +255,7 @@
 
   function handleGlobalKeydown(event) {
     if (event.defaultPrevented) return;
-    if (event.key === 'Escape' && state.stage !== 'cover') {
+    if (event.key === 'Escape' && state.stage !== 'registration') {
       getAudio().unlock();
       getAudio().playSoftClick();
       goHome();
@@ -299,10 +299,8 @@
       anim.pencil.clearInk();
       anim.pencil.hide();
     } catch (_) {}
-    renderCover();
-    if (!options || !options.silent) {
-      announce('กลับสู่หน้าปก White Christmas');
-    }
+    renderRegistration();
+    if (!options || !options.silent) document.getElementById('registration-heading').focus();
   }
 
   async function startNewRoundFrom(originEl) {
@@ -332,65 +330,51 @@
   }
 
   /* ==========================================================================
-     STAGE 1 — Cover / Landing Screen
+     STAGE 1 — Registration
      ========================================================================== */
-  function renderCover() {
-    var anim = getAnim();
-    var token = state.runToken;
-    setStage('cover');
+  function renderRegistration() {
+    setStage('registration');
+    var template = document.getElementById('registration-template');
+    stageEl.replaceChildren(template.content.cloneNode(true));
 
-    stageEl.innerHTML =
-      '<section class="screen cover-screen" aria-labelledby="cover-heading">' +
-        '<div class="poetic-pill">' +
-          '<span aria-hidden="true">❄</span>' +
-          '<span>เรื่องราวคืนคริสต์มาส · 20 ของขวัญปริศนา</span>' +
-        '</div>' +
+    var gift = stageEl.querySelector('.registration-gift');
+    gift.innerHTML = getAnim().renderGiftBoxSVG('closed');
 
-        '<button type="button" class="hero-box-btn" id="cover-box-trigger" aria-label="แตะกล่องของขวัญเพื่อเปิดเรื่องราว">' +
-          '<div class="hero-box-art boil-line" id="cover-hero-box">' +
-            anim.renderGiftBoxSVG('closed') +
-          '</div>' +
-        '</button>' +
+    var form = document.getElementById('registration-form');
+    var button = form.querySelector('button');
+    var buttonText = button.querySelector('span');
+    var status = form.querySelector('.registration-status');
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      if (button.disabled) return;
 
-        '<h1 class="cover-title" id="cover-heading">' +
-          'กล่องจุ่มคำทำนาย' +
-          '<span class="cover-title-en" lang="en">White Christmas</span>' +
-        '</h1>' +
+      var fields = new FormData(form);
+      var email = fields.get('email').trim();
+      var role = fields.get('role');
+      getAudio().unlock();
+      button.disabled = true;
+      buttonText.textContent = 'กำลังลงทะเบียน…';
+      status.textContent = '';
 
-        '<p class="cover-desc">' +
-          'ตอบ 4 คำถามสั้นๆ ในคืนหิมะโปรย แล้วให้ดินสอสีฟ้าทำนายของขวัญที่กำลังรอคุณอยู่ในห้องนี้' +
-        '</p>' +
-
-        '<div class="cover-actions">' +
-          '<button type="button" class="storybook-cta" id="start-story-btn">' +
-            '<span>แตะเพื่อเปิดเรื่องราว</span>' +
-            '<span class="cta-spark boil-line" aria-hidden="true">✧</span>' +
-          '</button>' +
-          '<span class="cover-tap-note">แตะที่กล่องของขวัญหรือปุ่มด้านบนเพื่อเริ่มต้น</span>' +
-        '</div>' +
-      '</section>';
-
-    var heroBoxBtn = document.getElementById('cover-box-trigger');
-    var heroBoxArt = document.getElementById('cover-hero-box');
-    var startBtn = document.getElementById('start-story-btn');
-
-    function handleStart() {
-      startNewRoundFrom(heroBoxArt || heroBoxBtn);
-    }
-
-    if (heroBoxBtn) heroBoxBtn.addEventListener('click', handleStart);
-    if (startBtn) startBtn.addEventListener('click', handleStart);
-
-    // Let layout settle before positioning the idle cobalt pencil around the hero gift box
-    global.requestAnimationFrame(function () {
-      global.requestAnimationFrame(function () {
-        if (token !== state.runToken || state.stage !== 'cover') return;
-        if (heroBoxArt) {
-          try {
-            anim.pencil.idleAround(heroBoxArt);
-          } catch (_) {}
+      try {
+        var response = await global.fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, role: role }),
+          signal: AbortSignal.timeout(24000)
+        });
+        if (response.status === 400) {
+          status.textContent = 'กรุณาตรวจสอบอีเมลและเลือกประเภทผู้เข้าร่วม';
+          return;
         }
-      });
+        if (!response.ok || (await response.json()).ok !== true) throw new Error();
+        await startNewRoundFrom(gift);
+      } catch (_) {
+        status.textContent = 'ลงทะเบียนไม่สำเร็จ กรุณาลองอีกครั้ง';
+      } finally {
+        button.disabled = false;
+        buttonText.textContent = 'ลงทะเบียน';
+      }
     });
   }
 
@@ -963,7 +947,7 @@
     syncSoundButton();
     bindChromeEvents();
     bindActivityListeners();
-    renderCover();
+    renderRegistration();
   }
 
   if (document.readyState === 'loading') {

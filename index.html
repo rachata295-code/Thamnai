@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#faf7ef">
     <title>White Christmas · กล่องจุ่มคำทำนายคืนคริสต์มาส</title>
+    <script>
+      if (location.hostname === 'rachata295-code.github.io') {
+        location.replace('https://unwrap-white-christmas.vercel.app/');
+      }
+    </script>
     <link
       rel="icon"
       type="image/svg+xml"
@@ -24,7 +29,7 @@
     <script src="animations.js" defer></script>
     <script src="game.js" defer></script>
   </head>
-  <body data-stage="cover">
+  <body data-stage="registration">
     <div class="paper-backdrop" aria-hidden="true"></div>
 
     <div class="storybook-shell">
@@ -102,10 +107,38 @@
         <!-- Subtle Kiosk Inactivity Notice (final 10 seconds only) -->
         <div class="inactivity-toast" id="inactivity-toast" role="status" aria-live="polite" hidden>
           <span class="toast-dot" aria-hidden="true">❄</span>
-          <span id="inactivity-text">กลับหน้าปกอัตโนมัติใน 10 วิ</span>
+          <span id="inactivity-text">กลับหน้าลงทะเบียนอัตโนมัติใน 10 วิ</span>
         </div>
       </div>
     </div>
+
+    <template id="registration-template">
+      <section class="screen cover-screen" aria-labelledby="registration-heading">
+        <div class="registration-gift boil-line" aria-hidden="true"></div>
+        <h1 class="cover-title" id="registration-heading" tabindex="-1">ลงทะเบียน</h1>
+        <p class="cover-desc">ลงทะเบียนเพื่อเล่นกล่องจุ่มคำทำนาย White Christmas</p>
+
+        <form id="registration-form" class="registration-form" method="post">
+          <label for="registration-email">อีเมล</label>
+          <input id="registration-email" name="email" type="email" autocomplete="email"
+            autocapitalize="none" spellcheck="false" maxlength="254" required>
+
+          <fieldset class="registration-roles">
+            <legend>ประเภทผู้เข้าร่วม</legend>
+            <label><input type="radio" name="role" value="student" required> นักศึกษา</label>
+            <label><input type="radio" name="role" value="internal" required> บุคลากรภายใน</label>
+            <label><input type="radio" name="role" value="external" required> บุคลากรภายนอก</label>
+          </fieldset>
+
+          <p class="registration-note">หากเคยลงทะเบียนด้วยอีเมลนี้ ระบบจะใช้ข้อมูลเดิม</p>
+          <p class="registration-status" role="status"></p>
+          <button type="submit" class="storybook-cta is-solid">
+            <span>ลงทะเบียน</span>
+            <span class="cta-spark" aria-hidden="true">✧</span>
+          </button>
+        </form>
+      </section>
+    </template>
 
     <p class="visually-hidden" id="sr-status" role="status" aria-live="polite"></p>
   </body>
