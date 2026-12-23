@@ -431,106 +431,130 @@ button:focus-visible {
 }
 
 /* ============================================================================
-   STAGE 1 — Cover / Landing Screen
+   STAGE 1 — Registration
    ============================================================================ */
 .cover-screen {
-  max-width: 760px;
+  max-width: 440px;
   text-align: center;
-  gap: clamp(10px, 1.8vh, 20px);
+  gap: 8px;
 }
 
-.hero-box-btn {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: clamp(185px, 27vh, 265px);
-  height: clamp(185px, 27vh, 265px);
+.registration-gift {
+  width: clamp(64px, 12vh, 102px);
+  aspect-ratio: 1;
   border-radius: 50%;
-  transition: transform 0.28s cubic-bezier(0.22, 0.9, 0.32, 1);
+  background: radial-gradient(circle, var(--tint-wash), transparent 73%);
+  animation: charm-rock 4.2s ease-in-out infinite;
 }
 
-.hero-box-btn::before {
-  content: "";
-  position: absolute;
-  inset: 6%;
-  border-radius: 52% 48% 50% 50% / 48% 52% 48% 52%;
-  background: radial-gradient(circle, rgba(220, 230, 242, 0.65) 0%, rgba(238, 244, 250, 0.28) 58%, transparent 74%);
-  border: 1.2px dashed rgba(92, 132, 178, 0.35);
-  pointer-events: none;
-}
-
-.hero-box-btn:hover {
-  transform: translateY(-4px) scale(1.03);
-}
-
-.hero-box-btn:active {
-  transform: scale(0.98);
-}
-
-.hero-box-art {
-  position: relative;
-  z-index: 1;
-  width: 88%;
-  height: 88%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: gentle-float 3.8s ease-in-out infinite;
-}
-
-.hero-box-art svg {
+.registration-gift svg {
+  display: block;
   width: 100%;
   height: 100%;
-  display: block;
-}
-
-@keyframes gentle-float {
-  0%, 100% { transform: translateY(0px) rotate(-0.8deg); }
-  50% { transform: translateY(-7px) rotate(1deg); }
 }
 
 .cover-title {
   margin: 0;
   font-family: var(--font-display);
   font-size: clamp(28px, 3.4vw, 44px);
-  font-weight: 700;
   line-height: 1.24;
   color: var(--ink-deep);
 }
 
-.cover-title-en {
-  display: block;
-  margin-top: 2px;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: clamp(28px, 3.6vw, 46px);
-  font-weight: 700;
-  color: var(--ink);
-  letter-spacing: 0.02em;
-}
-
 .cover-desc {
   margin: 0;
-  max-width: 500px;
-  color: var(--ink-soft);
-  font-family: var(--font-body);
+  color: var(--ink);
   font-size: clamp(14.5px, 1.25vw, 16.5px);
   line-height: 1.6;
 }
 
-.cover-actions {
-  margin-top: 4px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.registration-form {
+  display: grid;
   gap: 8px;
+  width: 100%;
+  margin-top: 10px;
+  padding: clamp(16px, 3vw, 25px);
+  text-align: left;
+  background: var(--paper-pure);
+  border: 1px solid var(--ink-faint);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
 }
 
-.cover-tap-note {
-  font-family: var(--font-display);
-  font-size: 12.5px;
-  color: var(--ink-soft);
-  letter-spacing: 0.02em;
+.registration-form > label,
+.registration-roles legend {
+  font-weight: 700;
+}
+
+.registration-form input[type="email"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--ink-soft);
+  border-radius: 10px;
+  user-select: text;
+}
+
+.registration-roles {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding: 0;
+  margin: 4px 0 0;
+  border: 0;
+}
+
+.registration-roles legend {
+  margin-bottom: 7px;
+}
+
+.registration-roles label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--ink-faint);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.registration-roles label:has(:checked) {
+  border-color: var(--ink);
+  background: var(--tint-light);
+}
+
+.registration-roles input {
+  margin: 0;
+  accent-color: var(--ink-deep);
+}
+
+.registration-form input:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.registration-note,
+.registration-status {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.registration-status {
+  color: #963b34;
+}
+
+.registration-status:empty {
+  margin: -8px 0 0;
+}
+
+.registration-form button:disabled {
+  opacity: 0.72;
+  cursor: wait;
 }
 
 /* ============================================================================
@@ -1609,10 +1633,6 @@ button:focus-visible {
     font-size: 25px;
   }
 
-  .cover-title-en {
-    font-size: 27px;
-  }
-
   .quiz-question {
     font-size: 20px;
   }
@@ -1655,11 +1675,6 @@ button:focus-visible {
 @keyframes charm-rock {
   0%, 100% { transform: translateY(0px) rotate(-2.4deg); }
   50% { transform: translateY(-7px) rotate(2.4deg); }
-}
-
-@keyframes title-sway {
-  0%, 100% { transform: translateY(0px) rotate(-0.45deg); }
-  50% { transform: translateY(-3px) rotate(0.45deg); }
 }
 
 @keyframes cta-sway {
@@ -1714,27 +1729,6 @@ button:focus-visible {
 
 .wordmark-flake {
   animation: flake-sway 4.4s ease-in-out infinite;
-}
-
-/* Stage 1 — Cover ambient sway */
-.cover-screen .poetic-pill {
-  animation: gentle-bob 4.8s ease-in-out -0.8s infinite;
-}
-
-.hero-box-btn::before {
-  animation: halo-sway 6.8s ease-in-out infinite;
-}
-
-.hero-box-art {
-  animation: charm-rock 4.2s ease-in-out infinite;
-}
-
-.cover-title {
-  animation: title-sway 5.8s ease-in-out -1.6s infinite;
-}
-
-.cover-actions .storybook-cta {
-  animation: cta-sway 4.6s ease-in-out -2.2s infinite;
 }
 
 /* Stage 2 — Quiz ambient sway */

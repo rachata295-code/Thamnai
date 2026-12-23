@@ -4,6 +4,9 @@
   "installCommand": "",
   "buildCommand": "",
   "outputDirectory": ".",
+  "functions": {
+    "api/register.js": { "maxDuration": 25 }
+  },
   "headers": [
     {
       "source": "/assets/sketches/:file",
