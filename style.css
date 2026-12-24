@@ -527,23 +527,6 @@ button:focus-visible {
   box-shadow: var(--shadow-soft);
 }
 
-.registration-form > label,
-.registration-roles legend {
-  font-weight: 700;
-}
-
-.registration-form input[type="email"] {
-  width: 100%;
-  min-height: 44px;
-  padding: 9px 12px;
-  font: inherit;
-  color: inherit;
-  background: #fff;
-  border: 1px solid var(--ink-soft);
-  border-radius: 10px;
-  user-select: text;
-}
-
 .registration-roles {
   display: grid;
   gap: 5px;
@@ -554,6 +537,7 @@ button:focus-visible {
 }
 
 .registration-roles legend {
+  font-weight: 700;
   margin-bottom: 7px;
 }
 
@@ -578,20 +562,15 @@ button:focus-visible {
   accent-color: var(--ink-deep);
 }
 
-.registration-form input:focus-visible {
+.registration-roles input:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
-.registration-note,
 .registration-status {
   margin: 0;
-  color: var(--ink);
-  font-size: 14px;
-}
-
-.registration-status {
   color: #963b34;
+  font-size: 14px;
 }
 
 .registration-status:empty {

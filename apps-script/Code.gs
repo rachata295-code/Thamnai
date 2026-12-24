@@ -1,4 +1,4 @@
-const REGISTRATION_TAB = 'ผู้ลงทะเบียน';
+const REGISTRATION_TAB = 'ประเภทผู้เข้าร่วม';
 const ROLE_LABELS = {
   student: 'นักศึกษา',
   internal: 'บุคลากรภายใน',
@@ -12,9 +12,7 @@ function doPost(event) {
     const secret = properties.getProperty('REGISTRATION_SECRET');
     if (!secret || data.secret !== secret) return registrationResponse(false);
 
-    const email = typeof data.email === 'string' ? data.email.trim().toLowerCase() : '';
-    const validEmail = /^[^\s@<>]+@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i;
-    if (email.length > 254 || !validEmail.test(email) ||
+    if (typeof data.role !== 'string' ||
         !Object.prototype.hasOwnProperty.call(ROLE_LABELS, data.role)) {
       return registrationResponse(false);
     }
@@ -24,16 +22,8 @@ function doPost(event) {
     try {
       const sheet = SpreadsheetApp.openById(properties.getProperty('REGISTRATION_SHEET_ID'))
         .getSheetByName(REGISTRATION_TAB);
-      const lastRow = sheet.getLastRow();
-      const existing = lastRow > 1 && sheet.getRange(2, 1, lastRow - 1, 1)
-        .getDisplayValues().some(([value]) => value.trim().toLowerCase() === email);
-
-      if (!existing) {
-        // Escape values that spreadsheets can interpret as formulas or quote prefixes.
-        const emailCell = /^[=+\-@']/.test(email) ? "'" + email : email;
-        sheet.appendRow([emailCell, ROLE_LABELS[data.role]]);
-        SpreadsheetApp.flush();
-      }
+      sheet.appendRow([ROLE_LABELS[data.role]]);
+      SpreadsheetApp.flush();
       return registrationResponse(true);
     } finally {
       lock.releaseLock();
