@@ -419,9 +419,7 @@
       event.preventDefault();
       if (button.disabled) return;
 
-      var fields = new FormData(form);
-      var email = fields.get('email').trim();
-      var role = fields.get('role');
+      var role = new FormData(form).get('role');
       getAudio().unlock();
       button.disabled = true;
       buttonText.textContent = 'กำลังลงทะเบียน…';
@@ -431,11 +429,11 @@
         var response = await global.fetch('/api/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: email, role: role }),
+          body: JSON.stringify({ role: role }),
           signal: AbortSignal.timeout(24000)
         });
         if (response.status === 400) {
-          status.textContent = 'กรุณาตรวจสอบอีเมลและเลือกประเภทผู้เข้าร่วม';
+          status.textContent = 'กรุณาเลือกประเภทผู้เข้าร่วม';
           return;
         }
         if (!response.ok || (await response.json()).ok !== true) throw new Error();

@@ -1,7 +1,6 @@
 'use strict';
 
 const roles = new Set(['student', 'internal', 'external']);
-const emailPattern = /^[^\s@<>]+@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i;
 
 module.exports = async function register(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -16,9 +15,8 @@ module.exports = async function register(req, res) {
     return res.status(415).json({ ok: false });
   }
 
-  const { email: rawEmail, role } = req.body || {};
-  const email = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : '';
-  if (email.length > 254 || !emailPattern.test(email) || !roles.has(role)) {
+  const { role } = req.body || {};
+  if (!roles.has(role)) {
     return res.status(400).json({ ok: false });
   }
 
@@ -32,7 +30,7 @@ module.exports = async function register(req, res) {
     const upstream = await fetch(scriptUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ secret, email, role }),
+      body: JSON.stringify({ secret, role }),
       signal: AbortSignal.timeout(18000)
     });
     if (!upstream.ok || (await upstream.json()).ok !== true) {
